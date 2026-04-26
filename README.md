@@ -52,12 +52,13 @@ Below is an example of how a professional README might be structured. **You are 
 Multi-Agent Task Coordinator
 
 ### Team Members
-- Alice Andrews (alice123)  - project lead, agentic design
-- Bob McKinsey (bob456) - backend development, system integration
-- Charles Ken (charles789) - Testing, documentation 
+- Joel Noble John (jjohn345)  - project lead, agentic design
+- Gnana Sai Teja Reddy Gangalapudi (ggang4) - backend development, system integration
+- Ritesh Goud Annela (ranne3) - Debug, Training
+- Pruthvi Biradar (pbira2) - Testing, documentation 
 
 ### Description
-This project implements a multi-agent task coordination system in which agents communicate to allocate tasks efficiently and resolve conflicts dynamically.
+This project implements a multi-agent travel coordination system in which agents communicate to allocate travel planning efficiently and resolve conflicts dynamically.
 
 ### Requirements
 - Python 3.10+  
