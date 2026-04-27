@@ -4,12 +4,12 @@ from openai import OpenAI
 
 class OpenRouterClient:
     """Wrapper for OpenRouter API (frees you from repeating config)."""
-    def __init__(self, api_key: str, model: str = "openai/gpt-oss-120b:free"):
+    def __init__(self, api_key: str):
         self.client = OpenAI(
             base_url="https://openrouter.ai/api/v1",
             api_key=api_key,
         )
-        self.model = model
+        self.model = "openai/gpt-oss-120b:free"
 
     def simple_completion(self, messages: List[Dict], temperature: float = 0.7) -> str:
         response = self.client.chat.completions.create(
