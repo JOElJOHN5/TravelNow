@@ -14,7 +14,7 @@ from graph_orchestrator import OrchestratorAgent
 
 
 st.set_page_config(
-    page_title="TripMate AI — Travel Planner",
+    page_title="Voyager AI — Travel Planner",
     page_icon="✈️",
     layout="wide",
     initial_sidebar_state="collapsed",

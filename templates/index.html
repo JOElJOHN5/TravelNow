@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✈️ TripMate AI — Travel Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p id="loadingStatus">Searching...</p>
+    </div>
+
+    <div class="container">
+        <!-- Hero Carousel -->
+        <div class="hero-carousel">
+            {% for img in carousel_images %}
+            <div class="carousel-slide" style="background-image: url('{{ img }}');"></div>
+            {% endfor %}
+            <div class="carousel-overlay"></div>
+            <div class="carousel-content">
+                <h1 class="hero-title">✈️ TripMate AI</h1>
+                <p class="hero-subtitle">Your Personalized Travel Adventure Awaits!</p>
+            </div>
+        </div>
+
+        <!-- Main Content: Search or Results -->
+        <div id="searchView" class="view-container">
+            <!-- Search Form -->
+            <div class="search-header">
+                <h2>🌍 Where would you like to go?</h2>
+                <p class="caption">Discover amazing destinations with AI-powered recommendations</p>
+            </div>
+
+            <!-- API Configuration (Collapsible) -->
+            <div class="config-section">
+                <button class="config-toggle" onclick="toggleConfig()">⚙️ API Configuration</button>
+                <div id="configPanel" class="config-panel hidden">
+                    <div class="config-form">
+                        <div class="form-group">
+                            <label>OpenRouter API Key *</label>
+                            <input type="password" id="openrouterKey" placeholder="Your OpenRouter API key">
+                        </div>
+                        <div class="form-group">
+                            <label>Secondary OpenRouter Key</label>
+                            <input type="password" id="secondaryKey" placeholder="Optional second key for reviewers">
+                        </div>
+                        <div class="form-group">
+                            <label>Flight API Key (optional)</label>
+                            <input type="password" id="flightKey" placeholder="Optional Booking.com flight API key">
+                        </div>
+                        <div class="form-group">
+                            <label>Hotel API Key (optional)</label>
+                            <input type="password" id="hotelKey" placeholder="Optional Booking.com hotel API key">
+                        </div>
+                        <p class="caption">Model: <code>{{ default_model }}</code></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Travel Search Form -->
+            <form id="travelForm" class="travel-form" onsubmit="handleSearch(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>From</label>
+                        <input type="text" name="departure" value="Chicago" required>
+                    </div>
+                    <div class="form-group">
+                        <label>To</label>
+                        <input type="text" name="destination" value="Paris" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Depart</label>
+                        <input type="date" name="start_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Return</label>
+                        <input type="date" name="end_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Budget (USD)</label>
+                        <input type="number" name="budget" min="200" max="50000" value="2500" step="100" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Your interests (e.g., history, local cuisine, art)</label>
+                    <textarea name="interests" rows="3" placeholder="history, local cuisine, art"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    🔍 Search
+                </button>
+                <p class="caption">✨ Our AI agents will search flights, hotels, and activities for you</p>
+            </form>
+
+            <div id="errorMessage" class="alert alert-error hidden"></div>
+        </div>
+
+        <!-- Results View -->
+        <div id="resultsView" class="view-container hidden">
+            <div class="results-header">
+                <h2>✅ Your personalized travel plan is ready!</h2>
+                <button class="btn btn-secondary" onclick="resetSearch()">← Start New Search</button>
+            </div>
+
+            <div class="results-layout">
+                <!-- Sidebar -->
+                <div class="results-sidebar">
+                    <div class="filter-section">
+                        <h3>🔍 Filters</h3>
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" data-view="flights" onclick="switchResultView('flights')">
+                                ✈️ Flights
+                            </button>
+                            <button class="filter-tab" data-view="hotels" onclick="switchResultView('hotels')">
+                                🏨 Hotels
+                            </button>
+                            <button class="filter-tab" data-view="itinerary" onclick="switchResultView('itinerary')">
+                                📍 Itinerary
+                            </button>
+                            <button class="filter-tab" data-view="budget" onclick="switchResultView('budget')">
+                                💰 Budget
+                            </button>
+                        </div>
+
+                        <!-- Flight Filters -->
+                        <div id="flightFilters" class="filter-panel">
+                            <div class="filter-group">
+                                <label>Max Price ($)</label>
+                                <input type="range" id="priceFilter" min="0" max="10000" step="100" value="10000"
+                                       oninput="applyFlightFilters()">
+                                <span id="priceValue">$10,000</span>
+                            </div>
+                            <div class="filter-group">
+                                <label>Number of Stops</label>
+                                <div class="checkbox-group">
+                                    <label><input type="checkbox" value="0" checked onchange="applyFlightFilters()"> Non-stop</label>
+                                    <label><input type="checkbox" value="1" checked onchange="applyFlightFilters()"> 1 stop</label>
+                                    <label><input type="checkbox" value="2" checked onchange="applyFlightFilters()"> 2+ stops</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hotel Filters -->
+                        <div id="hotelFilters" class="filter-panel hidden">
+                            <div class="filter-group">
+                                <label>Max Price/Night ($)</label>
+                                <input type="range" id="hotelPriceFilter" min="0" max="500" step="10" value="500"
+                                       oninput="applyHotelFilters()">
+                                <span id="hotelPriceValue">$500</span>
+                            </div>
+                            <div class="filter-group">
+                                <label>Min Rating</label>
+                                <input type="range" id="ratingFilter" min="0" max="10" step="0.5" value="6"
+                                       oninput="applyHotelFilters()">
+                                <span id="ratingValue">6.0</span>
+                            </div>
+                            <div class="filter-group">
+                                <label><input type="checkbox" id="freeCancelFilter" onchange="applyHotelFilters()">
+                                Free Cancellation</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Results Area -->
+                <div class="results-main">
+                    <!-- Flights View -->
+                    <div id="flightsView" class="result-view active">
+                        <div class="result-header">
+                            <h3>✈️ Flight Options</h3>
+                            <p id="flightRoute"></p>
+                            <p id="flightDates" class="caption"></p>
+                        </div>
+                        <div id="flightsList" class="results-list"></div>
+                    </div>
+
+                    <!-- Hotels View -->
+                    <div id="hotelsView" class="result-view hidden">
+                        <img id="destinationBanner" src="" class="destination-banner" alt="Destination">
+                        <div class="result-header">
+                            <h3>🏨 Hotel Options</h3>
+                            <p id="hotelDest"></p>
+                            <p id="hotelDates" class="caption"></p>
+                        </div>
+                        <div id="hotelsList" class="results-list"></div>
+                    </div>
+
+                    <!-- Itinerary View -->
+                    <div id="itineraryView" class="result-view hidden">
+                        <img id="itineraryBanner" src="" class="destination-banner" alt="Destination">
+                        <div class="result-header">
+                            <h3>📍 Your Travel Itinerary</h3>
+                            <p id="itineraryInfo"></p>
+                        </div>
+                        <div class="itinerary-controls" style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">
+                            <button id="toggleRawBtn" class="btn btn-secondary" type="button" onclick="toggleRawItinerary()">View Raw Text</button>
+                            <small class="caption">Toggle formatted & raw itinerary text</small>
+                        </div>
+                        <div id="itineraryContent" class="itinerary-content"></div>
+                        <pre id="itineraryRaw" class="itinerary-raw hidden" aria-hidden="true"></pre>
+                    </div>
+
+                    <!-- Budget View -->
+                    <div id="budgetView" class="result-view hidden">
+                        <div class="result-header">
+                            <h3>💰 Trip Summary & Budget</h3>
+                        </div>
+                        <div class="budget-cards">
+                            <div class="budget-card">
+                                <p class="budget-value" id="flightCost">$0</p>
+                                <p class="budget-label">✈️ Flights</p>
+                            </div>
+                            <div class="budget-card">
+                                <p class="budget-value" id="hotelCost">$0</p>
+                                <p class="budget-label">🏨 Hotels</p>
+                            </div>
+                            <div class="budget-card">
+                                <p class="budget-value" id="activityCost">$0</p>
+                                <p class="budget-label">🗺️ Activities</p>
+                            </div>
+                            <div class="budget-card total">
+                                <p class="budget-value" id="totalCost">$0</p>
+                                <p class="budget-label">💰 Total</p>
+                            </div>
+                        </div>
+                        <div id="budgetStatus" class="budget-status"></div>
+                        <div class="budget-progress">
+                            <div class="progress-bar" id="budgetProgress"></div>
+                        </div>
+                        <h4>Detailed Breakdown</h4>
+                        <div class="breakdown-grid">
+                            <div class="breakdown-item">
+                                <h5>✈️ Flight Details</h5>
+                                <p id="flightDetail"></p>
+                            </div>
+                            <div class="breakdown-item">
+                                <h5>🏨 Hotel Details</h5>
+                                <p id="hotelDetail"></p>
+                            </div>
+                            <div class="breakdown-item">
+                                <h5>📅 Trip Duration</h5>
+                                <p id="tripDuration"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
