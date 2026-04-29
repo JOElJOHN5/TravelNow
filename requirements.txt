@@ -1,17 +1,6 @@
-# AI Travel Planner — Python dependencies
-# Install with: pip install -r requirements.txt
- 
-# LLM client (OpenRouter uses the OpenAI-compatible API)
-openai>=1.30.0
- 
-# Graph orchestration for the multi-agent state graph
-langgraph>=0.1.0
- 
-# Streamlit frontend
-streamlit>=1.35.0
- 
-# HTTP requests for RapidAPI (flights + hotels)
-requests>=2.31.0
- 
-# Load API keys from a .env file (optional but recommended)
-python-dotenv>=1.0.0
+fastapi
+uvicorn[standard]
+python-multipart
+openai
+langgraph
+requests
