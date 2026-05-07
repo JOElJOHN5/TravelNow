@@ -324,21 +324,8 @@ HOTEL_API_KEY=your_booking_hotel_api_key
 
 # ▶️ Running the Project
 
-# Option 1 — Run Flask Frontend
 
-```bash
-python flask_app.py
-```
-
-Then open:
-
-```bash
-http://127.0.0.1:5000
-```
-
----
-
-# Option 2 — Run Streamlit Frontend
+#Run Streamlit Frontend
 
 ```bash
 streamlit run app.py
