@@ -495,16 +495,4 @@ Potential future enhancements:
 
 This project was developed for educational purposes as part of the CS494 Agentic AI Group Project.
 
----
-
-# 📸 Project Components Included
-
-- Flask Backend Server :contentReference[oaicite:0]{index=0}
-- LangGraph Multi-Agent Orchestrator :contentReference[oaicite:1]{index=1}
-- Streamlit Frontend UI :contentReference[oaicite:2]{index=2}
-- HTML Frontend Template :contentReference[oaicite:3]{index=3}
-- Frontend JavaScript Logic :contentReference[oaicite:4]{index=4}
-- Frontend Styling System :contentReference[oaicite:5]{index=5}
-- Flight Search Agent :contentReference[oaicite:6]{index=6}
-- Hotel Search Agent :contentReference[oaicite:7]{index=7}
 ```
