@@ -328,7 +328,7 @@ HOTEL_API_KEY=your_booking_hotel_api_key
 #Run Streamlit Frontend
 
 ```bash
-streamlit run app.py
+streamlit run main.py
 ```
 
 ---
