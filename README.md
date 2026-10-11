@@ -1,4 +1,4 @@
-# ✈️ TripMate AI — Multi-Agent Travel Planning System
+# ✈️ TravelNow AI — Multi-Agent Travel Planning System
 
 TripMate AI is an intelligent multi-agent travel planning system that uses multiple AI agents working together to generate personalized travel itineraries, recommend flights and hotels, optimize budgets, and review travel plans collaboratively.
 
